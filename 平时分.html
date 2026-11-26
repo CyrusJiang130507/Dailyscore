@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25班生物平时分查询</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233474d9'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E生%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "PingFang SC", sans-serif;
+        }
+        body {
+            background-color: #f4f7fa;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            position: relative;
+        }
+        .view {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #2c3e50;
+        }
+        .form-item {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd6e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .tip-small {
+            font-size: 13px;
+            color: #666;
+            margin: 6px 0 0;
+            line-height: 1.6;
+        }
+        .server-tip {
+            margin-top: 16px;
+            padding: 10px 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+            text-align: center;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            background-color: #3474d9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #2860b9;
+        }
+        .student-info {
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .info-row {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .info-row span {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .score-card {
+            background: #f0f6ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .score-label {
+            font-size: 15px;
+            color: #555;
+        }
+        .score-val {
+            font-size: 36px;
+            font-weight: bold;
+            color: #3474d9;
+            margin: 10px 0;
+        }
+        .grade-row {
+            margin-top: 6px;
+            font-size: 15px;
+            color: #555;
+        }
+        .grade-val {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .update-date {
+            text-align: right;
+            font-size: 14px;
+            color: #555;
+            margin: 8px 0;
+        }
+        .notice {
+            background: #fff8e6;
+            border-left: 4px solid #f5b841;
+            padding: 14px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .help-area {
+            position: relative;
+            margin-top: 20px;
+            min-height: 40px;
+        }
+        .help-link {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            color: #3474d9;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+        }
+        .email-info {
+            display: none;
+            margin-top: 46px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.8;
+            text-align: right;
+        }
+        .footer-text {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 16px;
+            border-top: 1px solid #eef2f6;
+            font-size: 13px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <!--
+    =====================================================================
+    【使用说明 · 改前先看这里】
+    本页面所有需要日常修改的内容，都集中在下面 <script> 里的两个区块：
+
+    1) CONFIG 全局设置：标题、更新日期、评级说明、联系邮箱、页脚、
+       服务器说明、考号前缀和学号范围。改文字只动这一块。
+    2) STUDENTS 学生成绩表：一行一名学生，格式为
+       { no: "01", name: "陈沐泽", score: 0, grade: "未知" }
+       - score：把 0 改成平时分数（数字，不要加引号）
+       - grade：把 "未知" 改成 A / B+ / B / B- / C（保留引号）
+    其余页面逻辑一般不需要改动。
+    =====================================================================
+    -->
+    <div class="container">
+
+        <!-- ===== 视图：登录 ===== -->
+        <div class="view active" id="login">
+            <h2 id="loginTitle">25班生物平时分查询</h2>
+            <div class="form-item">
+                <label for="username">用户名（学生考号）</label>
+                <input type="text" id="username" placeholder="例如：27003152501" autocomplete="off">
+                <div class="tip-small" id="prefixTip"></div>
+            </div>
+            <button onclick="loginCheck()">登录查询</button>
+            <div class="server-tip" id="serverTip"></div>
+        </div>
+
+        <!-- ===== 视图：信息确认 ===== -->
+        <div class="view" id="confirm">
+            <h2>学生信息确认</h2>
+            <div class="student-info">
+                <div class="info-row">姓名：<span id="cName"></span></div>
+                <div class="info-row">考号：<span id="cId"></span></div>
+                <div class="info-row">学号：<span id="cNo"></span></div>
+            </div>
+            <div class="tip-small" style="margin-bottom:18px;">请核对以上信息是否为本人，确认无误后点击下方按钮。</div>
+            <button onclick="goScore()">确认，进入分数查询</button>
+        </div>
+
+        <!-- ===== 视图：分数查询 ===== -->
+        <div class="view" id="score">
+            <h2>生物平时分</h2>
+            <div class="student-info">
+                <div class="info-row">姓名：<span id="sName"></span></div>
+                <div class="info-row">考号：<span id="sId"></span></div>
+                <div class="info-row">学号：<span id="sNo"></span></div>
+            </div>
+            <div class="score-card">
+                <div class="score-label">平时分</div>
+                <div class="score-val" id="scoreVal">0</div>
+                <div class="grade-row">评级：<span class="grade-val" id="gradeVal">未知</span></div>
+            </div>
+            <div class="update-date" id="updateDate"></div>
+            <div class="notice" id="noticeText"></div>
+            <div class="help-area">
+                <span class="help-link" onclick="showMail()">对分数有疑惑，点击这里联系核对</span>
+                <div class="email-info" id="mailBox"></div>
+            </div>
+            <button style="margin-top:20px;" onclick="backLogin()">返回登录页</button>
+        </div>
+
+        <div class="footer-text" id="footerText"></div>
+    </div>
+
+<script>
+    /* =====================================================================
+     * 【一、CONFIG 全局设置】—— 日常改文字、日期、邮箱、考号规则，都在这里
+     * ===================================================================== */
+    const CONFIG = {
+        // 页面标题（登录页大标题）
+        pageTitle: "25班生物平时分查询",
+
+        // 分数更新日期，格式 YYYY-MM-DD
+        updateDate: "2026-11-24",
+
+        // 评级公布说明文字（显示在分数卡片下方的黄色提示框里）
+        noticeText: "说明：该分数将会评级为 A、B+、B、B-、C，评级结果大约在 1 月 10 号左右公布。",
+
+        // 联系邮箱：可增删，每行一个；学生点“有疑惑”后展示
+        emails: [
+            "728504185@qq.com",
+            "cyrusjiang130507@gmail.com"
+        ],
+
+        // 页脚版权文字
+        footerText: "该网页由承希文化©提供技术支持",
+
+        // 登录页底部的服务器说明
+        serverText: "云端服务器供应商：香港葵兴数据中心",
+
+        // 考号规则：前缀 + 两位学号
+        boyPrefix: "270031525",   // 男生前缀
+        girlPrefix: "270032525",  // 女生前缀
+        boyRange: [1, 28],        // 男生学号范围（含首尾）
+        girlRange: [29, 51]       // 女生学号范围（含首尾）
+    };
+
+    /* =====================================================================
+     * 【二、STUDENTS 学生成绩表】—— 日常填分、填评级，只改这一张表
+     * 一行一名学生，字段说明：
+     *   no    两位学号（与考号后两位一致，不要改）
+     *   name  姓名（不要改）
+     *   score 平时分，填数字；未填前保持 0
+     *   grade 评级，可填 A / B+ / B / B- / C；未出结果前保持 "未知"
+     * ===================================================================== */
+    const STUDENTS = [
+        { no: "01", name: "陈沐泽", score: 0, grade: "未知" },
+        { no: "02", name: "杜骅镐", score: 0, grade: "未知" },
+        { no: "03", name: "冯裕原", score: 0, grade: "未知" },
+        { no: "04", name: "傅泽",   score: 0, grade: "未知" },
+        { no: "05", name: "何昱辰", score: 0, grade: "未知" },
+        { no: "06", name: "侯睿然", score: 0, grade: "未知" },
+        { no: "07", name: "胡景皓", score: 0, grade: "未知" },
+        { no: "08", name: "黄梓蓝", score: 0, grade: "未知" },
+        { no: "09", name: "嵇星宪", score: 0, grade: "未知" },
+        { no: "10", name: "蒋承希", score: 0, grade: "未知" },
+        { no: "11", name: "李睿琦", score: 0, grade: "未知" },
+        { no: "12", name: "李奕凡", score: 0, grade: "未知" },
+        { no: "13", name: "李子龙", score: 0, grade: "未知" },
+        { no: "14", name: "刘善明", score: 0, grade: "未知" },
+        { no: "15", name: "罗棋烽", score: 0, grade: "未知" },
+        { no: "16", name: "罗亦斌", score: 0, grade: "未知" },
+        { no: "17", name: "聂源成", score: 0, grade: "未知" },
+        { no: "18", name: "潘宇辰", score: 0, grade: "未知" },
+        { no: "19", name: "宋骏熙", score: 0, grade: "未知" },
+        { no: "20", name: "孙文昕", score: 0, grade: "未知" },
+        { no: "21", name: "王俊尧", score: 0, grade: "未知" },
+        { no: "22", name: "吴季恒", score: 0, grade: "未知" },
+        { no: "23", name: "许祺晟", score: 0, grade: "未知" },
+        { no: "24", name: "张恒睿", score: 0, grade: "未知" },
+        { no: "25", name: "张宇辰", score: 0, grade: "未知" },
+        { no: "26", name: "郑沐霖", score: 0, grade: "未知" },
+        { no: "27", name: "钟远淳", score: 0, grade: "未知" },
+        { no: "28", name: "朱倬晗", score: 0, grade: "未知" },
+        { no: "29", name: "白泽菲", score: 0, grade: "未知" },
+        { no: "30", name: "岑思颖", score: 0, grade: "未知" },
+        { no: "31", name: "陈嘉琪", score: 0, grade: "未知" },
+        { no: "32", name: "陈铠儿", score: 0, grade: "未知" },
+        { no: "33", name: "陈雨乔", score: 0, grade: "未知" },
+        { no: "34", name: "杜悦睿", score: 0, grade: "未知" },
+        { no: "35", name: "郭梓鋆", score: 0, grade: "未知" },
+        { no: "36", name: "黄子然", score: 0, grade: "未知" },
+        { no: "37", name: "阚钥馨", score: 0, grade: "未知" },
+        { no: "38", name: "康涵菡", score: 0, grade: "未知" },
+        { no: "39", name: "蓝云舒", score: 0, grade: "未知" },
+        { no: "40", name: "凌漪霖", score: 0, grade: "未知" },
+        { no: "41", name: "倪诗妤", score: 0, grade: "未知" },
+        { no: "42", name: "饶晓雯", score: 0, grade: "未知" },
+        { no: "43", name: "覃奕璇", score: 0, grade: "未知" },
+        { no: "44", name: "王语彤", score: 0, grade: "未知" },
+        { no: "45", name: "吴奇璐", score: 0, grade: "未知" },
+        { no: "46", name: "夏珈琪", score: 0, grade: "未知" },
+        { no: "47", name: "幸煜瑜", score: 0, grade: "未知" },
+        { no: "48", name: "尹想",   score: 0, grade: "未知" },
+        { no: "49", name: "张雅汐", score: 0, grade: "未知" },
+        { no: "50", name: "周楚翘", score: 0, grade: "未知" },
+        { no: "51", name: "周一沫", score: 0, grade: "未知" }
+    ];
+
+    /* ----- 由 STUDENTS 自动拆分出三张对照表，页面逻辑用，一般不用动 ----- */
+    const studentList = {};  // 学号 -> 姓名
+    const scoreData   = {};  // 学号 -> 平时分
+    const gradeData   = {};  // 学号 -> 评级
+    STUDENTS.forEach(function (s) {
+        studentList[s.no] = s.name;
+        scoreData[s.no]   = s.score;
+        gradeData[s.no]   = s.grade;
+    });
+
+    /* =====================================================================
+     * 【三、页面逻辑】—— 以下内容日常不需要改动
+     * ===================================================================== */
+    let currentNo  = "";  // 当前登录学生的两位学号
+    let currentId  = "";  // 当前登录学生的完整考号
+
+    // 页面加载时，把 CONFIG 里的文字写入对应位置
+    function applyConfig() {
+        document.getElementById("loginTitle").innerText = CONFIG.pageTitle;
+        document.getElementById("serverTip").innerText   = CONFIG.serverText;
+        document.getElementById("updateDate").innerText = "更新日期：" + CONFIG.updateDate;
+        document.getElementById("noticeText").innerText = CONFIG.noticeText;
+        document.getElementById("footerText").innerText = CONFIG.footerText;
+        document.getElementById("prefixTip").innerText =
+            "男生前缀：" + CONFIG.boyPrefix + " + 学号（" +
+            CONFIG.boyRange[0] + "–" + CONFIG.boyRange[1] + "）；女生前缀：" +
+            CONFIG.girlPrefix + " + 学号（" +
+            CONFIG.girlRange[0] + "–" + CONFIG.girlRange[1] + "）";
+        document.getElementById("mailBox").innerHTML =
+            "联系邮箱：<br>" + CONFIG.emails.join("<br>");
+    }
+
+    // 登录校验：考号前缀 + 学号范围 + 是否在名单内
+    function loginCheck() {
+        const uname = document.getElementById("username").value.trim();
+        if (!uname) {
+            alert("请输入用户名（考号）");
+            return;
+        }
+        const no   = uname.slice(-2);
+        const num  = Number(no);
+        let isValid = false;
+
+        if (uname.startsWith(CONFIG.boyPrefix)  && num >= CONFIG.boyRange[0]  && num <= CONFIG.boyRange[1])  isValid = true;
+        if (uname.startsWith(CONFIG.girlPrefix) && num >= CONFIG.girlRange[0] && num <= CONFIG.girlRange[1]) isValid = true;
+
+        if (!isValid || !studentList[no]) {
+            alert("考号格式错误或不存在该学生！\n男生：" + CONFIG.boyPrefix + " + 01~" + CONFIG.boyRange[1] +
+                  "\n女生：" + CONFIG.girlPrefix + " + " + CONFIG.girlRange[0] + "~" + CONFIG.girlRange[1]);
+            return;
+        }
+
+        currentNo = no;
+        currentId = uname;
+
+        switchView("login", "confirm");
+        document.getElementById("cName").innerText = studentList[no];
+        document.getElementById("cId").innerText   = uname;
+        document.getElementById("cNo").innerText   = no;
+    }
+
+    // 确认无误后进入分数页，带出姓名、考号、分数、评级
+    function goScore() {
+        switchView("confirm", "score");
+        document.getElementById("sName").innerText  = studentList[currentNo];
+        document.getElementById("sId").innerText    = currentId;
+        document.getElementById("sNo").innerText    = currentNo;
+        document.getElementById("scoreVal").innerText = scoreData[currentNo];
+        document.getElementById("gradeVal").innerText = gradeData[currentNo];
+    }
+
+    // 返回登录页，清空输入并收起邮箱
+    function backLogin() {
+        switchView("score", "login");
+        document.getElementById("username").value = "";
+        document.getElementById("mailBox").style.display = "none";
+    }
+
+    // 展开 / 收起联系邮箱
+    function showMail() {
+        const box = document.getElementById("mailBox");
+        box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    // 切换显示的视图：from 当前页，to 目标页
+    function switchView(from, to) {
+        document.getElementById(from).classList.remove("active");
+        document.getElementById(to).classList.add("active");
+    }
+
+    // 输入框内按回车等同点击“登录查询”
+    document.getElementById("username").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") loginCheck();
+    });
+
+    // 初始化：先写入配置文字，再等待输入
+    applyConfig();
+</script>
+</body>
+</html>
